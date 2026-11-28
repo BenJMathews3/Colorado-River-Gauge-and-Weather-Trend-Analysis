@@ -1,0 +1,122 @@
+---
+title: "Lee's Ferry Gauge"
+output: pdf_document
+date: "2026-11-09"
+---
+
+```{r}
+library(dplyr)
+basedata <- read.csv("annualDataMAF.csv")
+basedata
+```
+```{r}
+#years <- paste0("X", 1906:2019)
+#basedata2 <- list()
+#for(col in years) {
+#  tmp <- strsplit(
+ #   gsub("[{}]", "", basedata[[col]]),
+    ","
+  )
+
+#  basedata2[[col]] <-
+#    sapply(tmp, function(x) as.numeric(trimws(x[2])))
+}
+#basedata2 <- as.data.frame(basedata2)
+#basedata2
+```
+
+
+
+
+```{r}
+basedata >- scale(basedata)
+
+pca <- prcomp(basedata, scale. = TRUE)
+
+summary(pca)
+pca$rotation   # loadings (eigenvectors)
+pca$sdev^2    # eigenvalues
+
+
+covarriance_matrix <- cov(basedata)
+correlation_matrix <- cor(basedata)
+eigen_matrix <- eigen(correlation_matrix)
+#eigen_matrix
+basedata
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+correlation_matrix 
+```
+
+## Data View
+
+
+
+```{r}
+library(dplyr)
+#basedata %>%
+#  summarize(gauge_1 = mean(X1, na.rm = T), 
+#            gauge_2 = mean(X2, na.rm = T))
+
+means1 <- summarize_all(basedata, mean)
+means1
+means <- as.data.frame(t(means1))
+means <- arrange(means, V1)
+means <- means[-30,]
+means
+barplot(means, xlab = "Guages", ylab = "Cfs Produced")
+```
+## Grouping
+Analysis of Guage 16 - 
+Tributary groups
+1) 13 and 12
+2) 9, 10 , 11
+3) 14
+4) 15
+
+```{r}
+G16_13o12 <- basedata[c("X12","X13")]
+G16_9o10o11 <- basedata[c("X9", "X10", "X11")]
+lin_mod_13o12 <- lm(X16 ~ X12 + X13, basedata)
+summary(lin_mod_13o12)
+lin_mod_9o10o11 <- lm(X16 ~ X9 + X10 + X11, basedata)
+summary(lin_mod_9o10o11)
+lin_mod_14o15 <- lm(X16 ~ X14 + X15, basedata)
+summary(lin_mod_14o15)
+lin_mod <- lm(X16 ~ X9 + X10 + X11 + X12 + X13 + X14 + X15, basedata)
+summary(lin_mod)
+lin_mod1 <- lm(X16 ~ X10 + X9 + X11 + X12 + X13 + X14 + X15, basedata)
+summary(lin_mod1)
+lin_mod2 <- lm(X16 ~ X10 + X11 + X12 + X13 + X14, basedata)
+summary(lin_mod2)
+```
+```{r}
+lin_mod2 <- lm(X16 ~ X11 + X12 + X14, basedata)
+summary(lin_mod2)
+lin_mod2 <- lm(X16 ~ X12 + X13 + X14, basedata)
+summary(lin_mod2)
+```
+```{r}
+x <- 1:114
+l9 <- lm(G16_9o10o11$X9 ~ x)
+l16 <- lm(basedata$X16 ~ x)
+ll <- lm(basedata$X16 ~ basedata$X9)
+plot(G16_9o10o11$X9, col = "blue", ylim = c(0,10))
+points(basedata$X16, col = "red")
+abline(l16, col = "darkred")
+abline(l9, col = "darkblue")
+abline(ll, col = "grey")
+summary(ll)
+```
+```{r}
+
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
